@@ -4,11 +4,23 @@
 # SPDX-License-Identifier: MIT
 #******************************************************************************
 
-launch_runs impl_1
+set impl_threads 2
+if {[info exists ::env(VIVADO_IMPL_THREADS)] && $::env(VIVADO_IMPL_THREADS) ne ""} {
+  set impl_threads $::env(VIVADO_IMPL_THREADS)
+}
+set_param general.maxThreads $impl_threads
+
+launch_runs impl_1 -jobs 1
 wait_on_run impl_1
+if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
+  error "ERROR: impl_1 failed"
+}
 set child_impl_runs [get_runs child_*]
-foreach  { impl_run } $child_impl_runs  {
+foreach { impl_run } $child_impl_runs {
   set_property GEN_FULL_BITSTREAM 1 [get_runs $impl_run]
-  launch_runs $impl_run -to_step write_bitstream
+  launch_runs $impl_run -to_step write_bitstream -jobs 1
   wait_on_run $impl_run
+  if {[get_property PROGRESS [get_runs $impl_run]] ne "100%"} {
+    error "ERROR: $impl_run failed"
+  }
 }

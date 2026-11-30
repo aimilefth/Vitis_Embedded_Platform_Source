@@ -22,7 +22,12 @@ if { $board_part != ""} {
     puts $fd "BOARD: $board_part"
 }
 
-set design_name [get_property NAME [get_bd_designs]]
+set bd_list [get_bd_designs -quiet]
+if {[llength $bd_list] > 0} {
+  set design_name [get_property NAME [lindex $bd_list 0]]
+} else {
+  set design_name "pfm_top"
+}
 puts $fd "BLOCK DESIGN: $design_name"
 
 set columns {%40s%30s%15s%50s}
