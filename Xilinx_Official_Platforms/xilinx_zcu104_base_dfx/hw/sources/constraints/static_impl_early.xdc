@@ -12,12 +12,8 @@ set_property HIGH_PRIORITY true [get_nets pfm_top_i/static_region/base_clocking/
 # Additional timing constraints
 # ------------------------------------------------------------------------------
 
-# Programmable clock delay
-create_property MAX_PROG_DELAY net
-
 # Configuration
 # ------------------------------------------------------------------------------
-set_property CONFIG_VOLTAGE 1.8                        [current_design]
 set_property BITSTREAM.CONFIG.CONFIGFALLBACK Enable    [current_design]
 set_property BITSTREAM.GENERAL.COMPRESS TRUE           [current_design]
 set_property BITSTREAM.CONFIG.EXTMASTERCCLK_EN disable [current_design]

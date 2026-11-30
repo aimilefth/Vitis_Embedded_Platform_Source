@@ -4,10 +4,6 @@
 * SPDX-License-Identifier: MIT
 ******************************************************************************/
 
-/*
- * /include/ "system-conf.dtsi"
- * Adding directly contents of system-conf file until CR-1139794 is fixed
- */
 / {
         chosen {
                 bootargs = "earlycon console=ttyPS0,115200 clk_ignore_unused root=/dev/mmcblk0p2 rw rootwait cma=1536M";
@@ -43,45 +39,32 @@
         };
 };
 
-/* adding misc_clk to root node as a workaround for CR-1194757 */
-
-/{
-        /delete-node/ misc_clk_0;
-        misc_clk_0: misc_clk_0 {
-                #clock-cells = <0>;
-                clock-frequency = <75000000>;
-                compatible = "fixed-clock";
-        };
-};
-
-&amba_pl {
-	/delete-node/ interrupt-controller@80020000;
+/*
+ * 2025.2 System Device Tree (SDT) DFX bindings:
+ * Augment sdtgen-generated static_region_axi_intc_0 in place (preserving
+ * cpus_a53 address-map phandle references) and bind XRT zocl with the
+ * static PR isolation GPIO address (0x80070000).
+ */
+&static_region_axi_intc_0 {
+        xlnx,kind-of-intr = <0x0>;
+        xlnx,num-intr-inputs = <0x20>;
+        interrupt-parent = <&gic_a53>;
+        interrupts = <0 89 4>;
 };
 
 &amba {
-	axi_intc_0: axi-interrupt-ctrl@80020000 {
-		#interrupt-cells = <2>;
-		compatible = "xlnx,xps-intc-1.00.a";
-		interrupt-controller;
-		reg = <0x0 0x80020000 0x0 0x1000>;
-		xlnx,kind-of-intr = <0x0>;
-		xlnx,num-intr-inputs = <0x20>;
-		interrupt-parent = <&gic>;
-		interrupts = <0 89 4>;
-	};
-
-	zyxclmm_drm {
-		compatible = "xlnx,zocl";
-		status = "okay";
-		xlnx,pr-isolation-addr = <0x0 0x80070000>;
-		interrupt-parent = <&axi_intc_0>;
-		interrupts = <0  4>, <1  4>, <2  4>, <3  4>,
-			     <4  4>, <5  4>, <6  4>, <7  4>,
-			     <8  4>, <9  4>, <10 4>, <11 4>,
-			     <12 4>, <13 4>, <14 4>, <15 4>,
-			     <16 4>, <17 4>, <18 4>, <19 4>,
-			     <20 4>, <21 4>, <22 4>, <23 4>,
-			     <24 4>, <25 4>, <26 4>, <27 4>,
-			     <28 4>, <29 4>, <30 4>, <31 4>;
-	};
+        zyxclmm_drm {
+                compatible = "xlnx,zocl";
+                status = "okay";
+                xlnx,pr-isolation-addr = <0x0 0x80070000>;
+                interrupt-parent = <&static_region_axi_intc_0>;
+                interrupts = <0  4>, <1  4>, <2  4>, <3  4>,
+                             <4  4>, <5  4>, <6  4>, <7  4>,
+                             <8  4>, <9  4>, <10 4>, <11 4>,
+                             <12 4>, <13 4>, <14 4>, <15 4>,
+                             <16 4>, <17 4>, <18 4>, <19 4>,
+                             <20 4>, <21 4>, <22 4>, <23 4>,
+                             <24 4>, <25 4>, <26 4>, <27 4>,
+                             <28 4>, <29 4>, <30 4>, <31 4>;
+        };
 };

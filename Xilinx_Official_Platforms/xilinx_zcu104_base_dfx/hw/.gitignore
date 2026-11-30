@@ -1,3 +1,11 @@
 zcu104_base_dfx
-vivado.*
+build/
+vivado*
 .Xil/
+*.log
+*.jou
+*.str
+*.xpe
+*.xsa
+*.hdf
+README.hw

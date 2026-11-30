@@ -1,1 +1,18 @@
+# Build and generated platform outputs
 platform_repo/
+build/
+hw/build/
+sw/build/
+.Xil/
+__pycache__/
+*.pyc
+*.log
+*.jou
+*.str
+*.xpe
+*.xsa
+*.bit
+*.hdf
+*.dtb
+BOOT.BIN
+xilinx-zynqmp-common-*

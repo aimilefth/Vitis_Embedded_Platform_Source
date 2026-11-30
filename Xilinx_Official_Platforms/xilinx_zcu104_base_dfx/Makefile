@@ -51,10 +51,10 @@ $(SW_FILES) $(BIT_FILE): $(XSA)
 
 all platform: $(XSA) $(SW_FILES) $(BIT_FILE)
 	@echo "INFO: Stage 1 - Creating Platform $(PLATFORM_NAME) and generating DTB, FSBL, and PMUFW"
+	${RM} -rf $(PLATFORM_DIR)/$(PLATFORM_NAME)
 	$(VITIS) -s $(PLATFORM_SW_SRC)/generate_platform.py \
 		--platform_name $(PLATFORM_NAME) \
-		--static_xsa_path $(XSA) \
-		--rp_xsa_path $(XSA) \
+		--xsa_path $(XSA) \
 		--emu_xsa_path $(HW_EMU_XSA) \
 		--boot_dir_path $(BOOT_DIR) \
 		--platform_out $(PLATFORM_DIR) \
@@ -65,10 +65,10 @@ all platform: $(XSA) $(SW_FILES) $(BIT_FILE)
 	@DTB_SRC=$$(find $(PLATFORM_DIR)/$(PLATFORM_NAME) -type f -name "system.dtb" | head -n 1); \
 	if [ -z "$$DTB_SRC" ]; then echo "ERROR: system.dtb not found under $(PLATFORM_DIR)/$(PLATFORM_NAME)"; exit 1; fi; \
 	cp -vf "$$DTB_SRC" $(BOOT_DIR)/system.dtb
-	@FSBL_ELF=$$(find $(PLATFORM_DIR)/$(PLATFORM_NAME) -type f \( -name "zynqmp_fsbl.elf" -o -name "fsbl.elf" \) | head -n 1); \
+	@FSBL_ELF=$$(find $(PLATFORM_DIR)/$(PLATFORM_NAME) -type f -not -path "*/qemu/*" \( -name "zynqmp_fsbl.elf" -o -name "fsbl.elf" \) | head -n 1); \
 	if [ -z "$$FSBL_ELF" ]; then echo "ERROR: FSBL ELF not found under $(PLATFORM_DIR)/$(PLATFORM_NAME)"; exit 1; fi; \
 	cp -vf "$$FSBL_ELF" $(BOOT_DIR)/fsbl.elf
-	@PMUFW_ELF=$$(find $(PLATFORM_DIR)/$(PLATFORM_NAME) -type f -name "pmufw.elf" | head -n 1); \
+	@PMUFW_ELF=$$(find $(PLATFORM_DIR)/$(PLATFORM_NAME) -type f -not -path "*/qemu/*" -name "pmufw.elf" | head -n 1); \
 	if [ -z "$$PMUFW_ELF" ]; then echo "ERROR: PMUFW ELF not found under $(PLATFORM_DIR)/$(PLATFORM_NAME)"; exit 1; fi; \
 	cp -vf "$$PMUFW_ELF" $(BOOT_DIR)/pmufw.elf
 

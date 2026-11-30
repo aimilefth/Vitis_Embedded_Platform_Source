@@ -272,6 +272,359 @@ proc create_hier_cell_pr_isolation_expanded { parentCell nameHier } {
   # Create instance: gate_pr, and set properties
   set gate_pr [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_gpio gate_pr ]
   set_property -dict [ list \
+   CONFIG.C_ALL_INPUTS_2 {1} \
+   CONFIG.C_ALL_OUTPUTS {1} \
+   CONFIG.C_DOUT_DEFAULT {0xFFFFFFFF} \
+   CONFIG.C_GPIO2_WIDTH {2} \
+   CONFIG.C_GPIO_WIDTH {2} \
+   CONFIG.C_IS_DUAL {1} \
+ ] $gate_pr
+
+  # Create instance: psreset_regslice_ctrl_pr, and set properties
+  set psreset_regslice_ctrl_pr [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset psreset_regslice_ctrl_pr ]
+  set_property -dict [ list \
+   CONFIG.C_AUX_RST_WIDTH {1} \
+   CONFIG.C_EXT_RST_WIDTH {1} \
+ ] $psreset_regslice_ctrl_pr
+
+  # Create instance: psreset_regslice_data_pr, and set properties
+  set psreset_regslice_data_pr [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset psreset_regslice_data_pr ]
+  set_property -dict [ list \
+   CONFIG.C_AUX_RST_WIDTH {1} \
+   CONFIG.C_EXT_RST_WIDTH {1} \
+ ] $psreset_regslice_data_pr
+
+  # Create instance: regslice_control_userpf, and set properties
+  set regslice_control_userpf [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_register_slice regslice_control_userpf ]
+  set_property -dict [ list \
+   CONFIG.ADDR_WIDTH {32} \
+   CONFIG.DATA_WIDTH {32} \
+ ] $regslice_control_userpf
+
+  # Create instance: regslice_data_periph_1, and set properties
+  set regslice_data_periph_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_register_slice regslice_data_periph_1 ]
+  set_property -dict [ list \
+   CONFIG.READ_WRITE_MODE {READ_WRITE} \
+   CONFIG.REG_AR {1} \
+   CONFIG.REG_AW {1} \
+   CONFIG.REG_B {1} \
+ ] $regslice_data_periph_1
+
+  # Create instance: regslice_ddrmem_2, and set properties
+  set regslice_ddrmem_2 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_register_slice regslice_ddrmem_2 ]
+
+  # Create instance: regslice_ddrmem_3, and set properties
+  set regslice_ddrmem_3 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_register_slice regslice_ddrmem_3 ]
+
+  # Create instance: slice_reset_kernel_pr, and set properties
+  set slice_reset_kernel_pr [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice slice_reset_kernel_pr ]
+  set_property -dict [ list \
+   CONFIG.DIN_FROM {1} \
+   CONFIG.DIN_TO {1} \
+   CONFIG.DIN_WIDTH {2} \
+ ] $slice_reset_kernel_pr
+
+  # Create instance: slice_reset_system_pr, and set properties
+  set slice_reset_system_pr [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice slice_reset_system_pr ]
+  set_property -dict [ list \
+   CONFIG.DIN_FROM {0} \
+   CONFIG.DIN_TO {0} \
+   CONFIG.DIN_WIDTH {2} \
+ ] $slice_reset_system_pr
+
+  # Create interface connections
+  connect_bd_intf_net -intf_net Conn1 [get_bd_intf_pins interconnect_axilite_static_secondary_b_M00_AXI] [get_bd_intf_pins gate_pr/S_AXI]
+  connect_bd_intf_net -intf_net Conn2 [get_bd_intf_pins S_AXI3] [get_bd_intf_pins regslice_data_periph_1/S_AXI]
+  connect_bd_intf_net -intf_net Conn3 [get_bd_intf_pins S_AXI1] [get_bd_intf_pins regslice_ddrmem_3/S_AXI]
+  connect_bd_intf_net -intf_net Conn4 [get_bd_intf_pins M_AXI] [get_bd_intf_pins regslice_ddrmem_3/M_AXI]
+  connect_bd_intf_net -intf_net Conn5 [get_bd_intf_pins regslice_ddrmem_2] [get_bd_intf_pins regslice_ddrmem_2/M_AXI]
+  connect_bd_intf_net -intf_net Conn8 [get_bd_intf_pins S_AXI] [get_bd_intf_pins regslice_ddrmem_2/S_AXI]
+  connect_bd_intf_net -intf_net Conn9 [get_bd_intf_pins M_AXI1] [get_bd_intf_pins regslice_data_periph_1/M_AXI]
+  connect_bd_intf_net -intf_net Conn10 [get_bd_intf_pins S_AXI4] [get_bd_intf_pins axi_register_slice_0/S_AXI]
+  connect_bd_intf_net -intf_net Conn11 [get_bd_intf_pins regslice_control_userpf_M_AXI] [get_bd_intf_pins regslice_control_userpf/M_AXI]
+  connect_bd_intf_net -intf_net Conn12 [get_bd_intf_pins S_AXI5] [get_bd_intf_pins axi_register_slice_1/S_AXI]
+  connect_bd_intf_net -intf_net Conn13 [get_bd_intf_pins M_AXI2] [get_bd_intf_pins axi_register_slice_0/M_AXI]
+  connect_bd_intf_net -intf_net Conn14 [get_bd_intf_pins M_AXI3] [get_bd_intf_pins axi_register_slice_1/M_AXI]
+  connect_bd_intf_net -intf_net S02_AXI_1 [get_bd_intf_pins S02_AXI] [get_bd_intf_pins regslice_control_userpf/S_AXI]
+
+  # Create port connections
+  connect_bd_net -net M00_ACLK_1 [get_bd_pins clkwiz_sysclks_clk_out2] [get_bd_pins gate_pr/s_axi_aclk] [get_bd_pins psreset_regslice_ctrl_pr/slowest_sync_clk] [get_bd_pins regslice_control_userpf/aclk]
+  connect_bd_net -net M00_ARESETN_1 [get_bd_pins psreset_ctrlclk_interconnect_aresetn] [get_bd_pins gate_pr/s_axi_aresetn] [get_bd_pins psreset_regslice_ctrl_pr/ext_reset_in] [get_bd_pins psreset_regslice_data_pr/ext_reset_in]
+  connect_bd_net -net clkwiz_kernel2_clk_out1_1 [get_bd_pins clkwiz_kernel2_clk_out1] [get_bd_pins axi_register_slice_0/aclk] [get_bd_pins axi_register_slice_1/aclk] [get_bd_pins psreset_regslice_data_pr/slowest_sync_clk] [get_bd_pins regslice_data_periph_1/aclk] [get_bd_pins regslice_ddrmem_2/aclk] [get_bd_pins regslice_ddrmem_3/aclk]
+  connect_bd_net -net clkwiz_kernel_locked_1 [get_bd_pins clkwiz_kernel_locked] [get_bd_pins psreset_regslice_data_pr/dcm_locked]
+  connect_bd_net -net dcm_locked_2 [get_bd_pins clkwiz_sysclks_locked] [get_bd_pins psreset_regslice_ctrl_pr/dcm_locked]
+  connect_bd_net -net gate_pr_gpio_io_o [get_bd_pins gate_pr/gpio2_io_i] [get_bd_pins gate_pr/gpio_io_o] [get_bd_pins slice_reset_kernel_pr/Din] [get_bd_pins slice_reset_system_pr/Din]
+  connect_bd_net -net psreset_regslice_ctrl_pr_peripheral_aresetn [get_bd_pins psreset_regslice_ctrl_pr/peripheral_aresetn] [get_bd_pins regslice_control_userpf/aresetn]
+  connect_bd_net -net psreset_regslice_pr_interconnect_aresetn [get_bd_pins psreset_regslice_data_pr_interconnect_aresetn] [get_bd_pins axi_register_slice_0/aresetn] [get_bd_pins axi_register_slice_1/aresetn] [get_bd_pins psreset_regslice_data_pr/peripheral_aresetn] [get_bd_pins regslice_data_periph_1/aresetn] [get_bd_pins regslice_ddrmem_2/aresetn] [get_bd_pins regslice_ddrmem_3/aresetn]
+  connect_bd_net -net slice_reset_kernel_pr_Dout [get_bd_pins slice_reset_kernel_pr_Dout] [get_bd_pins slice_reset_kernel_pr/Dout]
+  connect_bd_net -net slice_reset_system_pr_Dout [get_bd_pins psreset_regslice_ctrl_pr/aux_reset_in] [get_bd_pins psreset_regslice_data_pr/aux_reset_in] [get_bd_pins slice_reset_system_pr/Dout]
+
+  # Restore current instance
+  current_bd_instance $oldCurInst
+}
+
+# Hierarchical cell: base_clocking
+proc create_hier_cell_base_clocking { parentCell nameHier } {
+
+  variable script_folder
+
+  if { $parentCell eq "" || $nameHier eq "" } {
+     catch {common::send_msg_id "BD_TCL-102" "ERROR" "create_hier_cell_base_clocking() - Empty argument(s)!"}
+     return
+  }
+
+  # Get object for parentCell
+  set parentObj [get_bd_cells $parentCell]
+  if { $parentObj == "" } {
+     catch {common::send_msg_id "BD_TCL-100" "ERROR" "Unable to find parent cell <$parentCell>!"}
+     return
+  }
+
+  # Make sure parentObj is hier blk
+  set parentType [get_property TYPE $parentObj]
+  if { $parentType ne "hier" } {
+     catch {common::send_msg_id "BD_TCL-101" "ERROR" "Parent <$parentObj> has TYPE = <$parentType>. Expected to be <hier>."}
+     return
+  }
+
+  # Save current instance; Restore later
+  set oldCurInst [current_bd_instance .]
+
+  # Set parent object as current
+  current_bd_instance $parentObj
+
+  # Create cell and set as current instance
+  set hier_obj [create_bd_cell -type hier $nameHier]
+  current_bd_instance $hier_obj
+
+  # Create interface pins
+
+  # Create pins
+  create_bd_pin -dir O -type clk clk_out4
+  create_bd_pin -dir O -type clk clk_out5
+  create_bd_pin -dir O -type clk clk_out6
+  create_bd_pin -dir O -type clk clk_out7
+  create_bd_pin -dir O -type clk clkwiz_kernel2_clk_out1
+  create_bd_pin -dir O clkwiz_kernel2_locked
+  create_bd_pin -dir O -type clk clkwiz_kernel_clk_out1
+  create_bd_pin -dir O clkwiz_kernel_locked
+  create_bd_pin -dir O -type clk clkwiz_sysclks_clk_out2
+  create_bd_pin -dir O clkwiz_sysclks_locked
+  create_bd_pin -dir I -type clk pl_clk
+  create_bd_pin -dir I -type rst pl_resetn
+  create_bd_pin -dir O -from 0 -to 0 -type rst psreset_ctrlclk_interconnect_aresetn
+
+  # Create instance: clkwiz_sysclks, and set properties
+  set clkwiz_sysclks [ create_bd_cell -type ip -vlnv xilinx.com:ip:clk_wiz clkwiz_sysclks ]
+  set_property -dict [ list \
+   CONFIG.CLKOUT1_DRIVES {Buffer} \
+   CONFIG.CLKOUT1_JITTER {129.922} \
+   CONFIG.CLKOUT1_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {150} \
+   CONFIG.CLKOUT2_DRIVES {Buffer} \
+   CONFIG.CLKOUT2_JITTER {116.496} \
+   CONFIG.CLKOUT2_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT2_REQUESTED_OUT_FREQ {300} \
+   CONFIG.CLKOUT2_USED {true} \
+   CONFIG.CLKOUT3_DRIVES {Buffer} \
+   CONFIG.CLKOUT3_JITTER {148.365} \
+   CONFIG.CLKOUT3_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT3_REQUESTED_OUT_FREQ {75} \
+   CONFIG.CLKOUT3_USED {true} \
+   CONFIG.CLKOUT4_DRIVES {Buffer} \
+   CONFIG.CLKOUT4_JITTER {139.127} \
+   CONFIG.CLKOUT4_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT4_USED {true} \
+   CONFIG.CLKOUT5_DRIVES {Buffer} \
+   CONFIG.CLKOUT5_JITTER {124.134} \
+   CONFIG.CLKOUT5_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT5_REQUESTED_OUT_FREQ {200.000} \
+   CONFIG.CLKOUT5_USED {true} \
+   CONFIG.CLKOUT6_DRIVES {Buffer} \
+   CONFIG.CLKOUT6_JITTER {111.427} \
+   CONFIG.CLKOUT6_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT6_REQUESTED_OUT_FREQ {400.000} \
+   CONFIG.CLKOUT6_USED {true} \
+   CONFIG.CLKOUT7_DRIVES {Buffer} \
+   CONFIG.CLKOUT7_JITTER {104.747} \
+   CONFIG.CLKOUT7_PHASE_ERROR {154.678} \
+   CONFIG.CLKOUT7_REQUESTED_OUT_FREQ {600.000} \
+   CONFIG.CLKOUT7_USED {true} \
+   CONFIG.FEEDBACK_SOURCE {FDBK_AUTO} \
+   CONFIG.MMCM_BANDWIDTH {OPTIMIZED} \
+   CONFIG.MMCM_CLKFBOUT_MULT_F {24.000} \
+   CONFIG.MMCM_CLKOUT0_DIVIDE_F {8.000} \
+   CONFIG.MMCM_CLKOUT1_DIVIDE {4} \
+   CONFIG.MMCM_CLKOUT2_DIVIDE {16} \
+   CONFIG.MMCM_CLKOUT3_DIVIDE {12} \
+   CONFIG.MMCM_CLKOUT4_DIVIDE {6} \
+   CONFIG.MMCM_CLKOUT5_DIVIDE {3} \
+   CONFIG.MMCM_CLKOUT6_DIVIDE {2} \
+   CONFIG.MMCM_COMPENSATION {AUTO} \
+   CONFIG.MMCM_DIVCLK_DIVIDE {1} \
+   CONFIG.NUM_OUT_CLKS {7} \
+   CONFIG.PRIMITIVE {MMCM} \
+   CONFIG.PRIM_SOURCE {No_buffer} \
+   CONFIG.RESET_PORT {resetn} \
+   CONFIG.RESET_TYPE {ACTIVE_LOW} \
+   CONFIG.SECONDARY_SOURCE {Single_ended_clock_capable_pin} \
+   CONFIG.USE_PHASE_ALIGNMENT {false} \
+ ] $clkwiz_sysclks
+
+  # Create instance: psreset_ctrlclk, and set properties
+  set psreset_ctrlclk [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset psreset_ctrlclk ]
+  set_property -dict [ list \
+   CONFIG.C_AUX_RST_WIDTH {1} \
+   CONFIG.C_EXT_RST_WIDTH {1} \
+ ] $psreset_ctrlclk
+
+  # Create port connections
+  connect_bd_net -net clkwiz_sysclks_clk_out1 [get_bd_pins clkwiz_kernel_clk_out1] [get_bd_pins clkwiz_sysclks/clk_out1]
+  connect_bd_net -net clkwiz_sysclks_clk_out3 [get_bd_pins clkwiz_sysclks_clk_out2] [get_bd_pins clkwiz_sysclks/clk_out3] [get_bd_pins psreset_ctrlclk/slowest_sync_clk]
+  connect_bd_net -net clkwiz_sysclks_clk_out4 [get_bd_pins clkwiz_kernel2_clk_out1] [get_bd_pins clkwiz_sysclks/clk_out2]
+  connect_bd_net -net clkwiz_sysclks_clk_out5 [get_bd_pins clk_out4] [get_bd_pins clkwiz_sysclks/clk_out4]
+  connect_bd_net -net clkwiz_sysclks_clk_out6 [get_bd_pins clk_out5] [get_bd_pins clkwiz_sysclks/clk_out5]
+  connect_bd_net -net clkwiz_sysclks_clk_out7 [get_bd_pins clk_out6] [get_bd_pins clkwiz_sysclks/clk_out6]
+  connect_bd_net -net clkwiz_sysclks_clk_out8 [get_bd_pins clk_out7] [get_bd_pins clkwiz_sysclks/clk_out7]
+  connect_bd_net -net clkwiz_sysclks_locked [get_bd_pins clkwiz_kernel2_locked] [get_bd_pins clkwiz_kernel_locked] [get_bd_pins clkwiz_sysclks_locked] [get_bd_pins clkwiz_sysclks/locked] [get_bd_pins psreset_ctrlclk/dcm_locked]
+  connect_bd_net -net dma_pcie_axi_aclk_1 [get_bd_pins pl_clk] [get_bd_pins clkwiz_sysclks/clk_in1]
+  connect_bd_net -net dma_pcie_axi_aresetn_1 [get_bd_pins pl_resetn] [get_bd_pins clkwiz_sysclks/resetn] [get_bd_pins psreset_ctrlclk/ext_reset_in]
+  connect_bd_net -net proc_sys_reset_0_interconnect_aresetn [get_bd_pins psreset_ctrlclk_interconnect_aresetn] [get_bd_pins psreset_ctrlclk/interconnect_aresetn]
+
+  # Restore current instance
+  current_bd_instance $oldCurInst
+}
+
+# Hierarchical cell: static_region
+proc create_hier_cell_static_region { parentCell nameHier } {
+
+  variable script_folder
+
+  if { $parentCell eq "" || $nameHier eq "" } {
+     catch {common::send_msg_id "BD_TCL-102" "ERROR" "create_hier_cell_static_region() - Empty argument(s)!"}
+     return
+  }
+
+  # Get object for parentCell
+  set parentObj [get_bd_cells $parentCell]
+  if { $parentObj == "" } {
+     catch {common::send_msg_id "BD_TCL-100" "ERROR" "Unable to find parent cell <$parentCell>!"}
+     return
+  }
+
+  # Make sure parentObj is hier blk
+  set parentType [get_property TYPE $parentObj]
+  if { $parentType ne "hier" } {
+     catch {common::send_msg_id "BD_TCL-101" "ERROR" "Parent <$parentObj> has TYPE = <$parentType>. Expected to be <hier>."}
+     return
+  }
+
+  # Save current instance; Restore later
+  set oldCurInst [current_bd_instance .]
+
+  # Set parent object as current
+  current_bd_instance $parentObj
+
+  # Create cell and set as current instance
+  set hier_obj [create_bd_cell -type hier $nameHier]
+  current_bd_instance $hier_obj
+
+  # Create interface pins
+  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 M_AXI
+
+  create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI
+
+  create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI1
+
+  create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI2
+
+  create_bd_intf_pin -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 S_AXI_0
+
+  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 regslice_control_userpf_M_AXI
+
+  create_bd_intf_pin -mode Master -vlnv xilinx.com:interface:aximm_rtl:1.0 regslice_data_pf_M_AXI
+
+
+  # Create pins
+  create_bd_pin -dir O -type clk clk_out4
+  create_bd_pin -dir O -type clk clk_out5
+  create_bd_pin -dir O -type clk clk_out6
+  create_bd_pin -dir O -type clk clk_out7
+  create_bd_pin -dir O -type clk clkwiz_kernel2_clk_out1
+  create_bd_pin -dir O clkwiz_kernel2_locked
+  create_bd_pin -dir O -type clk clkwiz_kernel_clk_out1
+  create_bd_pin -dir O clkwiz_kernel_locked
+  create_bd_pin -dir O -type clk clkwiz_sysclks_clk_out2
+  create_bd_pin -dir O clkwiz_sysclks_locked
+  create_bd_pin -dir I -from 31 -to 0 irq_cu
+  create_bd_pin -dir O m0_bscan_bscanid_en
+  create_bd_pin -dir O m0_bscan_capture
+  create_bd_pin -dir O -type clk m0_bscan_drck
+  create_bd_pin -dir O -type rst m0_bscan_reset
+  create_bd_pin -dir O m0_bscan_runtest
+  create_bd_pin -dir O m0_bscan_sel
+  create_bd_pin -dir O m0_bscan_shift
+  create_bd_pin -dir O -type clk m0_bscan_tck
+  create_bd_pin -dir O m0_bscan_tdi
+  create_bd_pin -dir I m0_bscan_tdo
+  create_bd_pin -dir O m0_bscan_tms
+  create_bd_pin -dir O -type clk m0_bscan_update
+  create_bd_pin -dir O -from 0 -to 0 slice_reset_kernel_pr_Dout
+
+  # Create instance: axi_intc_0, and set properties
+  set axi_intc_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_intc axi_intc_0 ]
+
+  # Create instance: axi_interconnect_0, and set properties
+  set axi_interconnect_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect axi_interconnect_0 ]
+
+  # Create instance: axi_interconnect_mgmt, and set properties
+  set axi_interconnect_mgmt [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect axi_interconnect_mgmt ]
+  set_property -dict [ list \
+   CONFIG.NUM_MI {1} \
+ ] $axi_interconnect_mgmt
+
+  # Create instance: axi_interconnect_user, and set properties
+  set axi_interconnect_user [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect axi_interconnect_user ]
+  set_property -dict [ list \
+   CONFIG.NUM_MI {3} \
+ ] $axi_interconnect_user
+
+  # Create instance: axi_vip_0, and set properties
+  set axi_vip_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_vip axi_vip_0 ]
+
+  # Create instance: axi_vip_1, and set properties
+  set axi_vip_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_vip axi_vip_1 ]
+
+  # Create instance: axi_vip_2, and set properties
+  set axi_vip_2 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_vip axi_vip_2 ]
+
+  # Create instance: axi_vip_data_m00_axi_1, and set properties
+  set axi_vip_data_m00_axi_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_vip axi_vip_data_m00_axi_1 ]
+
+  # Create instance: base_clocking
+  create_hier_cell_base_clocking $hier_obj base_clocking
+
+  # Create instance: debug_bridge_xvc, and set properties
+#  set debug_bridge_xvc [ create_bd_cell -type ip -vlnv xilinx.com:ip:debug_bridge debug_bridge_xvc ]
+#  set_property -dict [ list \
+#   CONFIG.C_BSCAN_MUX {2} \
+#   CONFIG.C_DEBUG_MODE {2} \
+#   CONFIG.C_NUM_BS_MASTER {1} \
+#   CONFIG.C_XVC_HW_ID {0x0002} \
+# ] $debug_bridge_xvc
+
+  # Create instance: pr_isolation_expanded
+  create_hier_cell_pr_isolation_expanded $hier_obj pr_isolation_expanded
+
+  # Create instance: xlconcat_0, and set properties
+  set xlconcat_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat xlconcat_0 ]
+  set_property -dict [ list \
+   CONFIG.NUM_PORTS {1} \
+ ] $xlconcat_0
+
+  # Create instance: zynq_ultra_ps_e_0, and set properties
+  set zynq_ultra_ps_e_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e zynq_ultra_ps_e_0 ]
+  set_property -dict [ list \
    CONFIG.PSU_BANK_0_IO_STANDARD {LVCMOS18} \
    CONFIG.PSU_BANK_1_IO_STANDARD {LVCMOS18} \
    CONFIG.PSU_BANK_2_IO_STANDARD {LVCMOS18} \
