@@ -1,0 +1,7 @@
+build/
+.Xil/
+vivado*.log
+vivado*.jou
+vivado*.str
+*.xpe
+README.hw

@@ -1,0 +1,9 @@
+platform_repo/
+*.log
+*.jou
+.Xil/
+_ide/
+.rigel_lopper/
+*.xsa
+*.xpfm
+xilinx-versal-common-v*/
