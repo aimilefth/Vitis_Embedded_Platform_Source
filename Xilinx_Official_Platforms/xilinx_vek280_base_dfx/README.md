@@ -21,7 +21,7 @@ VEK280 has **three** independent dual-channel 64-bit (`2 × 32-bit`) LPDDR4-3733
 
 | Bank (`sptag`) | Hardware Triplets | Capacity | Address Map | Interleaving | Theoretical Peak | NoC Ports |
 | :--- | :--- | ---: | :--- | :--- | ---: | :--- |
-| **`LPDDR0`** (`default_mem`) | Triplet 1 (`DDRMC_X0Y0`) | 4 GB | `0x0` (2 GB OS) + `0x8_0000_0000` (2 GB `no-map`) | Dual-channel (`4K_Bytes`) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
+| **`LPDDR0`** (`default_mem`) | Triplet 1 (`DDRMC_X0Y0`) | 4 GB | `0x0` (2 GB OS) + `0x8_8000_0000` (2 GB `no-map`) | Dual-channel (`4K_Bytes`) | **29.57 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3`) |
 | **`LPDDR12`** (`additional_mem`) | Triplets 2 & 3 (`DDRMC_X1Y0`, `DDRMC_X2Y0`) | 8 GB | `0x500_0000_0000` (8 GB `no-map`) | 2-MC (`128 B`) × Dual-channel (`256 B`) = 4-way | **59.14 GB/s** | 28 `S_AXI_NOC` via 4 INI (`MC_0..MC_3` × 2 MCs) |
 | **Total** | **3 × Dual-Ch LPDDR4** | **12 GB** | | | **88.71 GB/s (~80 GB/s usable)** | **56 `S_AXI_NOC` ports** (14 PL `NOC_NMU512` sites) |
 

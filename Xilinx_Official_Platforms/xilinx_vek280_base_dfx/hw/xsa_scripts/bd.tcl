@@ -99,8 +99,13 @@ for {set i 0} {$i < 4} {incr i} {
   ] [get_bd_intf_pins /additional_mem/S0${p}_INI]
 }
 
-# 3. Update VitisRegion PFM_NAME to match official platform naming convention
+# 3. Update VitisRegion PFM_NAME and fix LPDDR0 DDR_LOW1 aperture (AR76830:
+#    for 4 GB LPDDR4, DDR_LOW1 must map at 0x8_8000_0000..0x8_FFFF_FFFF so
+#    bit 31 = 1 and does not alias DDR_LOW0 at 0x0..0x7FFF_FFFF).
 open_bd_design [get_files VitisRegion.bd]
+for {set i 0} {$i < 4} {incr i} {
+  set_property APERTURES {{0x0 2G} {0x8_8000_0000 2G}} [get_bd_intf_ports LPDDR0_${i}]
+}
 if {[info exists PLATFORM_NAME] && $PLATFORM_NAME ne "" && [info exists VER] && $VER ne ""} {
   set_property PFM_NAME "xilinx.com:xd:${PLATFORM_NAME}:${VER}" [get_files VitisRegion.bd]
 }
