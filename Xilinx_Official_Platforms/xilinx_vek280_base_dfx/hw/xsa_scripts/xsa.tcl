@@ -38,12 +38,12 @@ if {[llength $bli_script] > 0} {
   set_property -name STEPS.PLACE_DESIGN.TCL.PRE -value $bli_script -objects [get_runs impl_1]
 }
 
-# Configurable job counts (override via VIVADO_SYNTH_JOBS / VIVADO_IMPL_JOBS env vars if needed)
-set synth_jobs 16
+# Configurable job counts (modest RAM-safe defaults; override via VIVADO_SYNTH_JOBS / VIVADO_IMPL_JOBS)
+set synth_jobs 4
 if {[info exists ::env(VIVADO_SYNTH_JOBS)] && $::env(VIVADO_SYNTH_JOBS) ne ""} {
   set synth_jobs $::env(VIVADO_SYNTH_JOBS)
 }
-set impl_jobs 8
+set impl_jobs 2
 if {[info exists ::env(VIVADO_IMPL_JOBS)] && $::env(VIVADO_IMPL_JOBS) ne ""} {
   set impl_jobs $::env(VIVADO_IMPL_JOBS)
 }

@@ -12,7 +12,7 @@ TCL_SOURCE=xsa_scripts/xsa.tcl
 
 all xsa: $(STATIC_XSA)
 
-$(STATIC_XSA): $(TCL_SOURCE) xsa_scripts/project.tcl xsa_scripts/bd.tcl
+$(STATIC_XSA): $(TCL_SOURCE) xsa_scripts/project.tcl xsa_scripts/bd.tcl data/pblock_vek280.xdc
 	$(VIVADO) -mode batch -notrace -source $(TCL_SOURCE) -tclargs $(PLATFORM_NAME) $(VER) $(PRE_SYNTH)
 
 clean:

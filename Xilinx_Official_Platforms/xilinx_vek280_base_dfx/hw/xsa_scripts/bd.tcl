@@ -120,5 +120,20 @@ upgrade_bd_cells [get_bd_cells VitisRegion]
 validate_bd_design
 save_bd_design
 
+# 5. Replace CED-imported pblock_vek280.xdc with our expanded Maximum-coverage
+#    pblock_vek280.xdc (adds CLOCKREGION_X0Y4:X1Y4 and X1Y2:X1Y3 -> 96.61% LUTs/FFs,
+#    100% BRAM/URAM/DSP58/AIE-ML, 19/21 PL NOC_NMU512/NOC_NSU512; static PL in X1Y1).
+set custom_pblock [file normalize "[file dirname [info script]]/../data/pblock_vek280.xdc"]
+if {[file exists $custom_pblock]} {
+  set old_pblocks [get_files -quiet -of_objects [get_filesets constrs_1] *pblock*.xdc]
+  if {[llength $old_pblocks] > 0} {
+    remove_files -fileset constrs_1 $old_pblocks
+  }
+  import_files -fileset constrs_1 -force -norecurse $custom_pblock
+  puts "INFO: (VEK280 DFX) Installed expanded pblock constraint: $custom_pblock"
+} else {
+  error "ERROR: Custom pblock constraint file not found: $custom_pblock"
+}
+
 update_compile_order -fileset sim_1
 update_compile_order -fileset sources_1

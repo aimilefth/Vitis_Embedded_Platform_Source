@@ -3,11 +3,15 @@
 # Copyright (C) 2022-2025 Advanced Micro Devices, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #******************************************************************************
-# Reference copy of the 2025.2 VEK280 DFX VitisRegion pblock (automatically
-# imported by instantiate_example_design from versal_dfx CED).
-# Covers PL fabric (SLICE_X72Y0:SLICE_X239Y327, 14 PL NOC_NMU512 sites, DSP58,
-# BRAM, URAM) and full AIE-ML array (CLOCKREGION_X0Y5:CLOCKREGION_X8Y5), while
-# keeping static CIPS + all 3 LPDDR4 DDRMCs + XPLLs outside the RP.
+# Expanded 2025.2 VEK280 DFX VitisRegion pblock (replaces the stock CED
+# pblock_vek280.xdc in constrs_1 via bd.tcl).
+# Covers X2..X7 PL fabric + X0Y4 + X1Y2..X1Y4 + full AIE-ML array (X0Y5..X8Y5):
+#   - 96.61% LUTs/FFs (503,040 LUTs / 1,006,080 FFs)
+#   - 100% BRAM36 (600/600), 100% URAM288 (264/264), 100% DSP58 (1,312/1,312)
+#   - 100% AIE-ML (304 cores / 76 mem tiles / 38 columns)
+#   - 19/21 PL NOC_NMU512 & NOC_NSU512 (90.48%)
+# Keeps static CIPS (X0Y1..X0Y2), static PL control/IRQ/decoupler (X1Y1),
+# and all 3 LPDDR4 DDRMCs + XPLLs (Y0) cleanly outside the RP.
 
 create_pblock pblock_VitisRegion
 add_cells_to_pblock [get_pblocks pblock_VitisRegion] [get_cells -quiet [list vitis_design_i/VitisRegion]]
@@ -58,6 +62,8 @@ resize_pblock [get_pblocks pblock_VitisRegion] -add {SLICE_X72Y0:SLICE_X239Y327 
                                                      VDU_X0Y0:VDU_X0Y3 \
                                                      XPLL_X6Y0:XPLL_X15Y0 \
                                                      CLOCKREGION_X0Y5:CLOCKREGION_X8Y5 \
+                                                     CLOCKREGION_X0Y4:CLOCKREGION_X1Y4 \
+                                                     CLOCKREGION_X1Y2:CLOCKREGION_X1Y3 \
 }
 set_property SNAPPING_MODE ON [get_pblocks pblock_VitisRegion]
 
